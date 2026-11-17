@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Horizontal Blocks</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  ::selection {
+    background: #00ffff;
+    color: #000;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .viewport {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .track {
+    display: flex;
+    align-items: flex-start;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .block {
+    flex: 0 0 auto;
+    width: 450px;
+    height: 900px;
+    background-size: cover;
+    background-position: center;
+  }
+
+  * { cursor: none; }
+
+  .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    mix-blend-mode: difference;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 10001;
+  }
+
+  .brand-letter {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 100px;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    pointer-events: auto;
+    z-index: 9997;
+    mix-blend-mode: difference;
+  }
+
+  .logo {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 456px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    transform: translateY(-1%);
+    color: #fff;
+    pointer-events: auto;
+    z-index: 9997;
+    mix-blend-mode: difference;
+  }
+
+  .about {
+    position: fixed;
+    bottom: 90px;
+    right: 40px;
+    width: 360px;
+    margin: 0;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 200;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    color: #fff;
+    pointer-events: auto;
+    z-index: 9998;
+    mix-blend-mode: difference;
+  }
+
+  .hamburger {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    width: 52px;
+    height: 52px;
+    background: #ccff00;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 9998;
+  }
+
+  .hamburger span {
+    display: block;
+    height: 2px;
+    width: 22px;
+    background: #000;
+  }
+
+  .menu-overlay {
+    position: fixed;
+    bottom: 104px;
+    right: 40px;
+    width: 220px;
+    background: #111;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    transform-origin: bottom right;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .menu-overlay.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .menu-overlay a {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 10px 4px;
+    border-bottom: 1px solid #333;
+  }
+
+  .menu-overlay a:last-child {
+    border-bottom: 0;
+  }
+
+  .menu-overlay a:hover {
+    color: #8aa600;
+  }
+
+  .copyright {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    margin: 0;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 200;
+    letter-spacing: 0.07em;
+    word-spacing: 2px;
+    color: #fff;
+    pointer-events: auto;
+    z-index: 9998;
+    mix-blend-mode: difference;
+  }
+
+  .caption {
+    position: fixed;
+    top: 0;
+    left: 0;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-align: left;
+    color: #fff;
+    background: transparent;
+    padding: 10px 18px;
+    pointer-events: auto;
+    z-index: 9996;
+    opacity: 0;
+    mix-blend-mode: difference;
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .caption.visible {
+    opacity: 1;
+  }
+
+  .timeline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    text-align: left;
+    color: #fff;
+    opacity: 0.6;
+    background: transparent;
+    padding: 0 18px;
+    pointer-events: auto;
+    z-index: 9996;
+    opacity: 0;
+    mix-blend-mode: difference;
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .timeline.visible {
+    opacity: 0.6;
+  }
+
+  .view-project {
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 6px 12px;
+    background: #ccff00;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #000;
+    pointer-events: none;
+    z-index: 9995;
+    opacity: 0;
+    transform: translate(8px, 8px) scale(0.8);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .view-project.visible {
+    opacity: 1;
+    transform: translate(8px, 8px) scale(1);
+  }
+
+  /* touch devices: no hover, no fine cursor — drop the custom dot/pointer UI */
+  @media (hover: none), (pointer: coarse) {
+    * { cursor: auto; }
+    .cursor-dot,
+    .view-project {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .brand-letter {
+      top: 14px;
+      right: 14px;
+      font-size: 48px;
+    }
+
+    .logo {
+      bottom: 40px;
+      width: 100%;
+      font-size: 26vw;
+      text-align: center;
+    }
+
+    .about {
+      bottom: 160px;
+      right: 16px;
+      left: 16px;
+      width: auto;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .hamburger {
+      bottom: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+    }
+
+    .menu-overlay {
+      bottom: 74px;
+      right: 20px;
+      width: 180px;
+    }
+
+    .copyright {
+      bottom: 8px;
+      left: 8px;
+      font-size: 13px;
+    }
+
+    .caption {
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+
+    .timeline {
+      font-size: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="viewport">
+  <div class="track" id="track"></div>
+</div>
+
+<div class="brand-letter">A</div>
+
+<div class="logo">Alora</div>
+
+<div class="about">Alora is a digital experience agency crafting thoughtful brands and distinctive digital experiences. We bring strategy, design and technology together to create meaningful connections.</div>
+
+<div class="hamburger" id="hamburger">
+  <span></span>
+  <span></span>
+  <span></span>
+</div>
+
+<div class="menu-overlay" id="menuOverlay">
+  <a href="#">View Projects</a>
+  <a href="#">Contact</a>
+</div>
+
+<div class="copyright">© ALORA 2026. All rights reserved.</div>
+
+<div class="caption" id="caption"></div>
+
+<div class="timeline" id="timeline"></div>
+
+<div class="view-project" id="viewProject">View Project</div>
+
+<div class="cursor-dot" id="cursorDot"></div>
+
+<script>
+  const images = [
+    'https://i.pinimg.com/736x/3d/b9/a6/3db9a6dbd88e10a1eb780a2779a65cbf.jpg',
+    'https://i.pinimg.com/1200x/18/e5/90/18e590f378bd630ec8ce1f327d2489be.jpg',
+    'https://i.pinimg.com/736x/2c/36/7f/2c367f27c629e9646eed6300c36f5288.jpg',
+    'https://i.pinimg.com/736x/12/bf/0a/12bf0ad95c3322ebc472b10fc9fbb332.jpg',
+    'https://i.pinimg.com/736x/6c/84/df/6c84df7580d7ab19e1b96a824f687ca8.jpg',
+    'https://i.pinimg.com/736x/ed/cd/db/edcddb28dd46b900754c1ed3af259e01.jpg'
+  ];
+
+  const descriptions = [
+    'A quiet frame of light and texture.',
+    'Color and form, caught mid-moment.',
+    'Stillness, pressed into a single scene.',
+    'An everyday subject, seen differently.',
+    'Shadows holding their own shape.',
+    'A composition built from contrast.'
+  ];
+
+  const timelines = [
+    'Jan 2024 — Mar 2024',
+    'Apr 2024 — Jun 2024',
+    'Jul 2024 — Sep 2024',
+    'Oct 2024 — Dec 2024',
+    'Jan 2025 — Mar 2025',
+    'Apr 2025 — Jun 2025'
+  ];
+
+  const track = document.getElementById('track');
+  const setCount = images.length;
+
+  // render the image sequence 3 times back-to-back so we can scroll
+  // seamlessly through the middle copy and wrap without a visible seam
+  const copies = 3;
+  for (let c = 0; c < copies; c++) {
+    for (let i = 0; i < setCount; i++) {
+      const block = document.createElement('div');
+      block.className = 'block';
+      block.style.backgroundImage = `url('${images[i]}')`;
+      block.dataset.description = descriptions[i];
+      block.dataset.timeline = timelines[i];
+      track.appendChild(block);
+    }
+  }
+
+  const blocks = Array.from(track.children);
+  const isMobile = window.innerWidth <= 768;
+  const blockWidth = isMobile ? 300 : 450;
+  const maxHeight = isMobile ? 500 : 600;
+  const minHeight = isMobile ? 260 : 280;
+
+  blocks.forEach((block) => {
+    block.style.width = blockWidth + 'px';
+  });
+
+  let setWidth = 0;   // width of one full color sequence
+  let offset = 0;     // virtual scroll position
+
+  function measure() {
+    setWidth = track.scrollWidth / copies;
+  }
+
+  let mouseX = -9999;
+  let mouseY = -9999;
+  let hoveredBlock = null;
+
+  function render() {
+    // keep offset wrapped within one set's width, infinitely in either direction
+    const wrapped = ((offset % setWidth) + setWidth) % setWidth;
+    track.style.transform = `translateX(${-wrapped}px)`;
+
+    // full height at the rightmost edge, shrinking from the bottom the further left a block sits
+    const rightEdge = window.innerWidth;
+    const fullWidth = window.innerWidth;
+
+    blocks.forEach((block, i) => {
+      const screenX = i * blockWidth - wrapped + blockWidth / 2;
+      const distance = Math.abs(screenX - rightEdge);
+      const normalized = Math.min(distance / fullWidth, 1);
+      const height = maxHeight - normalized * (maxHeight - minHeight);
+      block.style.height = height + 'px';
+    });
+
+    if (hoveredBlock) {
+      const rect = hoveredBlock.getBoundingClientRect();
+      caption.style.left = rect.left + 'px';
+      caption.style.top = (rect.bottom + 16) + 'px';
+      timeline.style.left = rect.left + 'px';
+      timeline.style.top = (rect.bottom + 44) + 'px';
+    }
+  }
+
+  let direction = 1;        // 1 = scrolling right, -1 = scrolling left
+  const baseSpeed = isMobile ? 3 : 4;      // resting speed, pixels per frame
+  const maxSpeed = isMobile ? 20 : 25;      // top speed while actively scrolling
+  const accelPerScroll = 1.5; // speed gained per wheel tick
+  const decay = 0.04;       // how fast speed eases toward the target speed
+
+  let speed = baseSpeed;
+  let targetSpeed = baseSpeed;
+  let hovering = false;
+
+  window.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (e.deltaY !== 0) direction = e.deltaY > 0 ? 1 : -1;
+    speed = Math.min(speed + accelPerScroll, maxSpeed);
+  }, { passive: false });
+
+  window.addEventListener('resize', () => {
+    measure();
+    render();
+  });
+
+  // touch: swipe to scroll, like the wheel handler but driven by finger position
+  let touchStartX = 0;
+  let touchLastX = 0;
+
+  window.addEventListener('touchstart', (e) => {
+    touchStartX = touchLastX = e.touches[0].clientX;
+    targetSpeed = 0;
+    speed = 0;
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    const x = e.touches[0].clientX;
+    const delta = touchLastX - x;
+    touchLastX = x;
+    offset += delta;
+    if (Math.abs(x - touchStartX) > 10) hideCaption();
+    render();
+  }, { passive: true });
+
+  window.addEventListener('touchend', () => {
+    targetSpeed = baseSpeed;
+  });
+
+  function tick() {
+    offset += speed * direction;
+    speed += (targetSpeed - speed) * decay;
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  const caption = document.getElementById('caption');
+  const timeline = document.getElementById('timeline');
+  let typeInterval = null;
+
+  function typeText(text) {
+    clearInterval(typeInterval);
+    caption.textContent = '';
+    caption.classList.add('visible');
+    let i = 0;
+    typeInterval = setInterval(() => {
+      caption.textContent = text.slice(0, i + 1);
+      i++;
+      if (i >= text.length) clearInterval(typeInterval);
+    }, 30);
+  }
+
+  function hideCaption() {
+    clearInterval(typeInterval);
+    caption.classList.remove('visible');
+    timeline.classList.remove('visible');
+  }
+
+  const viewProject = document.getElementById('viewProject');
+
+  blocks.forEach((block) => {
+    block.addEventListener('mouseenter', () => {
+      hovering = true;
+      targetSpeed = 0;
+      hoveredBlock = block;
+      typeText(block.dataset.description);
+      timeline.textContent = block.dataset.timeline;
+      timeline.classList.add('visible');
+      viewProject.classList.add('visible');
+    });
+    block.addEventListener('mouseleave', () => {
+      hovering = false;
+      targetSpeed = baseSpeed;
+      hoveredBlock = null;
+      hideCaption();
+      viewProject.classList.remove('visible');
+    });
+    block.addEventListener('touchstart', () => {
+      hoveredBlock = block;
+      typeText(block.dataset.description);
+      timeline.textContent = block.dataset.timeline;
+      timeline.classList.add('visible');
+    }, { passive: true });
+  });
+
+  measure();
+  render();
+  requestAnimationFrame(tick);
+
+  const cursorDot = document.getElementById('cursorDot');
+
+  window.addEventListener('mousemove', (e) => {
+    cursorDot.style.left = e.clientX + 'px';
+    cursorDot.style.top = e.clientY + 'px';
+    viewProject.style.left = e.clientX + 'px';
+    viewProject.style.top = e.clientY + 'px';
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  const hamburger = document.getElementById('hamburger');
+  const menuOverlay = document.getElementById('menuOverlay');
+
+  hamburger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menuOverlay.classList.toggle('open');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!menuOverlay.contains(e.target) && e.target !== hamburger) {
+      menuOverlay.classList.remove('open');
+    }
+  });
+</script>
+
+</body>
+</html>
